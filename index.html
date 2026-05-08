@@ -1,0 +1,251 @@
+# Spybose-vercion-final
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spybose - Tu Ruta de Idiomas</title>
+    <style>
+        :root {
+            --duo-green: #58cc02;
+            --duo-blue: #1cb0f6;
+            --duo-purple: #ce82ff;
+            --duo-card: #f7f7f7;
+            --text-dark: #3c3c3c;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            background-color: white;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- BARRA SUPERIOR CONSTANTE (Como en tu video) --- */
+        header {
+            width: 100%;
+            background-color: white;
+            border-bottom: 2px solid #e5e5e5;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: sticky;
+            top: 0; z-index: 100;
+        }
+
+        .stat { font-weight: bold; font-size: 1.1rem; color: #afafaf; display: flex; align-items: center; gap: 5px; }
+        .stat span { color: #ffc107; } /* Color para monedas */
+
+        /* Botón para cambiar de idioma rápidamente */
+        #change-lang-btn {
+            background: none; border: 2px solid #e5e5e5;
+            padding: 5px 10px; border-radius: 10px; cursor: pointer;
+            font-weight: bold; color: var(--duo-blue);
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .main-container {
+            max-width: 600px;
+            width: 90%;
+            margin-top: 20px;
+            padding-bottom: 80px; /* Espacio para el menú inferior */
+        }
+
+        /* PANTALLA: SELECCIÓN INICIAL */
+        #home-screen { text-align: center; }
+        .lang-option {
+            background-color: var(--duo-card);
+            border: 2px solid #e5e5e5; border-radius: 15px;
+            padding: 20px; margin: 15px 0; cursor: pointer;
+            font-size: 1.3rem; font-weight: bold;
+            transition: 0.2s; display: flex; align-items: center; gap: 15px;
+        }
+        .lang-option:hover { transform: translateY(-3px); background-color: #eee; }
+
+        /* --- PANTALLA: MAPA DE LECCIONES (LA RUTA - Estilo Video) --- */
+        #path-screen { display: none; text-align: center; }
+
+        .path-map {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 20px; margin-top: 30px;
+        }
+
+        /* Los círculos de lección redondos */
+        .lesson-node {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 2rem; /* Tamaño del icono */
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 0 #b7b7b7; /* Efecto 3D de botón */
+            transition: 0.1s;
+        }
+        
+        .lesson-node:active { transform: translateY(3px); box-shadow: 0 1px 0 #b7b7b7; }
+
+        /* Colores dinámicos para las lecciones (como en Duolingo) */
+        .node-green { background-color: var(--duo-green); box-shadow: 0 4px 0 #46a302; }
+        .node-blue { background-color: var(--duo-blue); box-shadow: 0 4px 0 #168dc3; }
+        .node-purple { background-color: var(--duo-purple); box-shadow: 0 4px 0 #a468cc; }
+
+        /* Conectores entre círculos */
+        .connector { width: 4px; height: 25px; background-color: #e5e5e5; }
+
+        /* --- PANTALLA: ZONA DE JUEGO (DENTRO DE LA LECCIÓN) --- */
+        #game-screen { display: none; text-align: center; margin-top: 50px; }
+        
+        .option-btn {
+            display: block; width: 100%;
+            padding: 15px; margin: 10px 0;
+            border: 2px solid #e5e5e5; border-bottom: 4px solid #e5e5e5;
+            border-radius: 12px; background: white;
+            font-size: 1.1rem; cursor: pointer; font-weight: bold;
+        }
+        .option-btn:active { border-bottom: 2px solid #e5e5e5; transform: translateY(2px); }
+
+        /* --- MENÚ INFERIOR DE NAVEGACIÓN (Estilo Video) --- */
+        nav.bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background-color: white; border-top: 2px solid #e5e5e5;
+            display: flex; justify-content: space-around; padding: 10px 0;
+        }
+        .nav-item { font-size: 1.5rem; background: none; border: none; cursor: pointer; color: #afafaf; }
+        .nav-item.active { color: var(--duo-blue); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <button id="change-lang-btn" onclick="goToHomeScreen()">🌐 Idiomas</button>
+        <div class="stat">🪙 <span id="coin-count">0</span></div>
+        <div class="stat">🔥 <span id="streak-count">0</span></div>
+    </header>
+
+    <div class="main-container">
+        
+        <div id="home-screen">
+            <h3>Bienvenido a Spybose</h3>
+            <p>Elige tu primera ruta de aprendizaje:</p>
+            <button class="lang-option" onclick="selectPath('Inglés')">🇺🇸 Inglés</button>
+            <button class="lang-option" onclick="selectPath('Francés')">🇫🇷 Francés</button>
+            <button class="lang-option" onclick="selectPath('Japonés')">🇯🇵 Japonés</button>
+        </div>
+
+        <div id="path-screen">
+            <h2 id="path-title" style="color: var(--duo-green);">Ruta de Inglés</h2>
+            
+            <div class="path-map">
+                <button class="lesson-node node-green" onclick="startLesson(0)">👑</button>
+                <div class="connector"></div>
+                
+                <button class="lesson-node node-blue" onclick="startLesson(1)">📖</button>
+                <div class="connector"></div>
+                
+                <button class="lesson-node node-purple" onclick="startLesson(2)">🎧</button>
+                <div class="connector"></div>
+
+                <div class="lesson-node" style="background:#e5e5e5; color:#a0a0a0; box-shadow:none;">🏆</div>
+            </div>
+        </div>
+
+        <div id="game-screen">
+            <p id="game-question" style="font-size: 1.4rem; font-weight:bold;"></p>
+            <div id="game-options"></div>
+            <p id="feedback"></p>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active">🏠</button>
+        <button class="nav-item">🏆</button>
+        <button class="nav-item">👤</button>
+    </nav>
+
+    <script>
+        let coins = 0;
+        let selectedLang = "";
+        let currentLessonIndex = 0;
+
+        // --- CATÁLOGO DE LECCIONES POR IDIOMA ---
+        const curricula = {
+            'Inglés': [
+                { q: "Traduce: 'Hola'", a: ["Hello", "Bye", "Car"], c: "Hello" },
+                { q: "Traduce: 'Libro'", a: ["Dog", "Book", "Red"], c: "Book" },
+                { q: "Traduce: 'Manzana'", a: ["Apple", "Water", "Day"], c: "Apple" }
+            ],
+            'Francés': [
+                { q: "Traduce: 'Gato'", a: ["Chien", "Chat", "Vin"], c: "Chat" },
+                { q: "Traduce: 'Gracias'", a: ["Merci", "Oui", "Non"], c: "Merci" },
+                { q: "Traduce: 'Agua'", a: ["Eau", "Pain", "Soleil"], c: "Eau" }
+            ],
+            'Japonés': [
+                { q: "Traduce: 'Gato'", a: ["Inu", "Neko", "Mizu"], c: "Neko" },
+                { q: "Traduce: 'Gracias'", a: ["Konnichiwa", "Arigato", "Sayonara"], c: "Arigato" },
+                { q: "Traduce: 'Amigo'", a: ["Tomodachi", "Sensei", "Kasa"], c: "Tomodachi" }
+            ]
+        };
+
+        // --- LÓGICA DE NAVEGACIÓN ---
+        function selectPath(lang) {
+            selectedLang = lang;
+            document.getElementById('path-title').innerText = "Ruta de " + lang;
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('path-screen').style.display = 'block';
+        }
+
+        function goToHomeScreen() {
+            document.getElementById('home-screen').style.display = 'block';
+            document.getElementById('path-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'none';
+        }
+
+        // --- LÓGICA DEL JUEGO ---
+        function startLesson(lessonIdx) {
+            currentLessonIndex = lessonIdx;
+            const data = curricula[selectedLang][currentLessonIndex];
+            
+            document.getElementById('path-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('game-question').innerText = data.q;
+            document.getElementById('feedback').innerText = "";
+
+            const optionsContainer = document.getElementById('game-options');
+            optionsContainer.innerHTML = "";
+
+            data.a.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, data.c);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct) {
+            const fb = document.getElementById('feedback');
+            if (selected === correct) {
+                coins += 15;
+                document.getElementById('coin-count').innerText = coins;
+                fb.innerText = "¡Correcto! +15 🪙";
+                fb.style.color = "var(--duo-green)";
+            } else {
+                fb.innerText = "Te equivocaste. Era: " + correct;
+                fb.style.color = "red";
+            }
+
+            // Volver a la ruta después de 2 segundos
+            setTimeout(() => {
+                document.getElementById('path-screen').style.display = 'block';
+                document.getElementById('game-screen').style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
